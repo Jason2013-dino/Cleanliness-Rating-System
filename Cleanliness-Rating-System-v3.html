@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -5,88 +6,297 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cleanliness Rating System</title>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#252a32;--muted:#78818d;--line:#e7e9ed;--accent:#3978d5;--accent-soft:#edf4ff;--good:#16845b;--shadow:0 5px 22px rgba(30,42,60,.06)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans TC",sans-serif}
-header{background:#fff;border-bottom:1px solid var(--line);padding:20px max(20px,calc((100% - 1100px)/2))}
-h1{font-size:23px;margin:0 0 5px;font-weight:750}header p{margin:0;color:var(--muted);font-size:13px}
-main{max-width:1100px;margin:25px auto;padding:0 18px 50px;display:grid;grid-template-columns:250px 1fr;gap:20px}
-.panel,.content{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
-.panel{padding:17px;height:max-content}.section-title{font-weight:700;margin:0 0 13px;font-size:15px}
-.class-list{display:grid;gap:8px}.class-btn{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:11px 12px;text-align:left;cursor:pointer;color:var(--ink);display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.class-btn.active{border-color:var(--accent);background:var(--accent-soft);color:#245da9;font-weight:700}
-button{font:inherit}.add-class{margin-top:12px;width:100%;padding:10px;border:1px dashed #aab4c2;border-radius:9px;background:#fafbfc;color:#526174;cursor:pointer}
-.content{padding:21px}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
-h2{font-size:20px;margin:0}.date{font-size:12px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.item{border:1px solid var(--line);border-radius:12px;padding:15px;background:#fff}
-.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.item-name{font-weight:700;font-size:15px}.item-desc{font-size:12px;color:var(--muted);margin-top:4px}
-.score-row{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.score{border:1px solid var(--line);background:#f8f9fb;border-radius:8px;padding:10px 3px;cursor:pointer;color:#586271;font-weight:650}
-.score:hover{border-color:#8eb4ec}.score.selected{background:var(--accent);border-color:var(--accent);color:#fff}
-.summary{margin-top:17px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:15px}
-.total-label{font-size:13px;color:var(--muted)}.total{font-size:27px;font-weight:800;margin-top:3px}.max{font-size:13px;color:var(--muted);font-weight:500}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
-.primary,.secondary,.danger{border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:650;font-size:13px}
-.primary{background:var(--accent);color:#fff}.secondary{background:#eef1f5;color:#46515f}.danger{background:#fff0f0;color:#b33e3e}
-.history{margin-top:24px}.history-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
-.empty{text-align:center;color:var(--muted);padding:20px 8px;font-size:13px}
-.note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6}
-input{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0}
-@media(max-width:760px){main{grid-template-columns:1fr;margin-top:15px}.class-list{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:15px}.grid{grid-template-columns:1fr}.topline{align-items:flex-start;flex-direction:column}.summary{align-items:flex-start;flex-direction:column}.analysis-grid{grid-template-columns:1fr}}
+:root {
+  --bg:#f5f6f8;
+  --card:#fff;
+  --ink:#252a32;
+  --muted:#78818d;
+  --line:#e7e9ed;
+  --accent:#3978d5;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Arial,"Noto Sans TC",sans-serif;
+}
+header {
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:20px;
+}
+h1 { font-size:23px; margin:0 0 5px; }
+header p { color:var(--muted); font-size:13px; }
+main {
+  max-width:1120px;
+  margin:25px auto;
+  padding:0 18px 50px;
+  display:grid;
+  grid-template-columns:245px 1fr;
+  gap:20px;
+}
+.panel,.content {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:18px;
+}
+.section-title { font-weight:700; margin-bottom:13px; }
+.class-list { display:grid; gap:7px; }
+.grade-side-heading {
+  font-size:12px;
+  font-weight:bold;
+  color:var(--muted);
+  padding-top:10px;
+}
+button { font:inherit; cursor:pointer; }
+.class-btn {
+  width:100%;
+  padding:10px;
+  border:1px solid var(--line);
+  background:white;
+  border-radius:9px;
+  display:flex;
+  justify-content:space-between;
+}
+.class-btn.active {
+  background:#edf4ff;
+  border-color:var(--accent);
+  color:#245da9;
+}
+.add-class,.secondary {
+  margin-top:10px;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#f7f8fa;
+}
+.primary {
+  padding:10px 15px;
+  border:0;
+  border-radius:9px;
+  background:var(--accent);
+  color:white;
+}
+.danger {
+  padding:9px;
+  border:0;
+  border-radius:8px;
+  background:#fff0f0;
+  color:#b33e3e;
+}
+.topline {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+h2 { font-size:20px; }
+.date { color:var(--muted); font-size:12px; }
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.item {
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:15px;
+}
+.item-name { font-weight:bold; }
+.item-desc {
+  font-size:12px;
+  color:var(--muted);
+  margin:5px 0 12px;
+}
+.score-row {
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:5px;
+}
+.score {
+  padding:9px 2px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  background:#f8f9fb;
+  font-size:11px;
+}
+.score.selected {
+  background:var(--accent);
+  color:white;
+}
+.summary {
+  margin-top:17px;
+  padding:16px;
+  background:#f7f9fc;
+  border:1px solid var(--line);
+  border-radius:12px;
+  display:flex;
+  justify-content:space-between;
+}
+.total { font-size:27px; font-weight:bold; }
+.max,.total-label { color:var(--muted); font-size:13px; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:15px; }
+.analysis,.history {
+  margin-top:25px;
+  padding-top:18px;
+  border-top:1px solid var(--line);
+}
+.analysis-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+.analysis-card {
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:14px;
+}
+.grade-heading {
+  color:#315f9e;
+  font-weight:bold;
+  margin:14px 0 8px;
+}
+.bar-line {
+  display:grid;
+  grid-template-columns:45px 1fr 42px;
+  gap:8px;
+  align-items:center;
+  margin:9px 0;
+  font-size:12px;
+}
+.bar-track {
+  height:9px;
+  background:#edf0f4;
+  border-radius:10px;
+  overflow:hidden;
+}
+.bar-fill {
+  height:100%;
+  background:var(--accent);
+}
+table { width:100%; border-collapse:collapse; font-size:13px; }
+td,th { padding:10px 7px; border-bottom:1px solid var(--line); text-align:left; }
+.rank-number { color:#315f9e; font-weight:bold; }
+.rank-score { text-align:right; font-weight:bold; }
+.rank-empty,.empty {
+  color:var(--muted);
+  text-align:center;
+  padding:18px;
+  font-size:13px;
+}
+.note {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+.week-controls {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin-bottom:14px;
+}
+select {
+  padding:9px;
+  border:1px solid var(--line);
+  border-radius:8px;
+}
+@media(max-width:760px) {
+  main { grid-template-columns:1fr; }
+  .grid,.analysis-grid { grid-template-columns:1fr; }
+  .content { padding:14px; }
+  .topline { align-items:flex-start; }
+}
 </style>
 </head>
 <body>
+
 <header>
   <h1>Cleanliness Rating System</h1>
   <p>CLASSROOM CLEANLINESS MANAGEMENT · 班級整潔評分系統</p>
 </header>
+
 <main>
-  <aside class="panel">
-    <div class="section-title">班級列表</div>
-    <div class="class-list" id="classList"></div>
-    <button class="add-class" id="addClass">＋ 新增班級</button>
-    <p class="note">可依需要新增不同班級。評分與紀錄會保存在目前使用的瀏覽器中。</p>
-  </aside>
-  <section class="content">
-    <div class="topline">
-      <div><h2 id="currentClass">107班</h2><div class="date" id="today"></div></div>
-      <button class="secondary" id="renameClass">修改班級名稱</button>
+<aside class="panel">
+  <div class="section-title">班級列表</div>
+  <div class="class-list" id="classList"></div>
+  <button class="add-class" id="addClass">＋ 新增班級</button>
+  <p class="note">預設 1、2、3 年級，各 13 班。</p>
+</aside>
+
+<section class="content">
+  <div class="topline">
+    <div>
+      <h2 id="currentClass">1年級・01班</h2>
+      <div class="date" id="today"></div>
     </div>
-    <div class="section-title">評分項目</div>
-    <div class="grid" id="ratingGrid"></div>
-    <div class="summary">
-      <div><div class="total-label">本次總分</div><div class="total"><span id="total">0</span> <span class="max">/ 30 分</span></div></div>
-      <div><div class="total-label">已完成項目</div><strong id="completed">0 / 6</strong></div>
+    <button class="secondary" id="renameClass">修改班級名稱</button>
+  </div>
+
+  <div class="section-title">每日整潔評分（扣分制）</div>
+  <div class="grid" id="ratingGrid"></div>
+
+  <div class="summary">
+    <div>
+      <div class="total-label">本次實得分數</div>
+      <div class="total"><span id="total">30</span> / 30 分</div>
+      <div class="date" id="deductionText">目前總扣分：0 分</div>
     </div>
-    <div class="actions">
-      <button class="primary" id="save">儲存本次評分</button>
-      <button class="secondary" id="reset">清除本次選擇</button>
-      <button class="secondary" id="export">匯出 CSV</button>
+    <div>
+      <div class="total-label">已完成項目</div>
+      <strong id="completed">0 / 6</strong>
     </div>
-    <div class="analysis">
-      <div class="section-title">圖表分析與班級排名</div>
-      <div class="analysis-grid">
-        <div class="analysis-card">
-          <div class="analysis-label">各班平均分數</div>
-          <div id="classChart" class="bar-chart"></div>
-        </div>
-        <div class="analysis-card">
-          <div class="analysis-label">班級排名</div>
-          <div id="rankingTable"></div>
-        </div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="save">儲存今日評分</button>
+    <button class="secondary" id="reset">清除本次選擇</button>
+    <button class="secondary" id="export">匯出全部 CSV</button>
+  </div>
+
+  <div class="analysis">
+    <div class="section-title">每週圖表分析與年級排名</div>
+    <div class="week-controls">
+      <label>排名週次</label>
+      <select id="weekSelect"></select>
+      <span class="date">週一至週日</span>
+    </div>
+    <div class="analysis-grid">
+      <div class="analysis-card">
+        <b>各班每週平均分數</b>
+        <div id="classChart"></div>
       </div>
-      <p class="note">排名依各班「已儲存評分的平均總分」由高至低排列；尚無紀錄的班級會列在最後。</p>
+      <div class="analysis-card">
+        <b>各年級排名</b>
+        <div id="rankingTable"></div>
+      </div>
     </div>
-    <div class="history">
-      <div class="history-head"><div class="section-title" style="margin:0">評分紀錄</div><button class="danger" id="clearHistory">清除此班紀錄</button></div>
-      <div id="historyTable"></div>
+    <p class="note">
+      每項扣 0～5 分，六項最多扣 30 分。
+      實得分數＝30－總扣分。
+      各年級獨立排名，按每週每日實得分數平均值排序。
+    </p>
+  </div>
+
+  <div class="history">
+    <div class="topline">
+      <b>本班評分紀錄</b>
+      <button class="danger" id="clearHistory">清除此班紀錄</button>
     </div>
-    <p class="note">評分方式：每個項目 1–5 分，六個項目滿分 30 分。資料只儲存在這台裝置的瀏覽器；清除瀏覽器資料可能會使紀錄消失，建議定期匯出 CSV 備份。</p>
-  </section>
+    <div id="historyTable"></div>
+  </div>
+  <p class="note">
+    資料保存在目前裝置的瀏覽器中。
+    建議定期匯出 CSV 備份。
+  </p>
+</section>
 </main>
+
 <script>
-const KEY='cleanliness-rating-system-v2-grade';
+const STORAGE_KEY='cleanliness-rating-system-full-v1';
+
 const items=[
  ['地板整潔','地面、角落是否乾淨'],
  ['桌椅排列','桌椅是否整齊、排列一致'],
@@ -95,106 +305,392 @@ const items=[
  ['走廊整潔','教室外走廊與公共區域'],
  ['整體環境','教室整體清潔與物品收納']
 ];
-let data=load(), current=data.classes[0]?.id || null, scores={};
-function makeDefaultClasses(){
+
+function defaultData(){
  const classes=[];
  for(let grade=1;grade<=3;grade++){
   for(let n=1;n<=13;n++){
-   const no=String(n).padStart(2,'0');
-   classes.push({id:`g${grade}c${no}`,grade,name:`${no}班`,records:[]});
+   const num=String(n).padStart(2,'0');
+   classes.push({
+    id:`g${grade}-${num}`,
+    grade,
+    name:`${num}班`,
+    records:[]
+   });
   }
  }
  return {classes};
 }
-function load(){
+
+function loadData(){
  try{
-  const x=JSON.parse(localStorage.getItem(KEY));
-  if(x&&Array.isArray(x.classes))return x;
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(saved&&Array.isArray(saved.classes))return saved;
  }catch(e){}
- return makeDefaultClasses();
+ return defaultData();
 }
-function persist(){localStorage.setItem(KEY,JSON.stringify(data))}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function active(){return data.classes.find(c=>c.id===current)}
-function classStats(grade){
- return data.classes.filter(c=>Number(c.grade)===Number(grade)).map(c=>{
-  const records=c.records||[];
-  const average=records.length?records.reduce((sum,r)=>sum+r.total,0)/records.length:0;
-  return {id:c.id,grade:Number(c.grade),name:c.name,count:records.length,average};
- }).sort((a,b)=>{
-  if(a.count===0&&b.count>0)return 1;
-  if(b.count===0&&a.count>0)return -1;
-  return b.average-a.average || a.name.localeCompare(b.name,'zh-Hant');
- });
+
+let data=loadData();
+let currentId=data.classes[0]?.id||null;
+let scores={};
+let selectedWeek='';
+
+function saveData(){
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
 }
+
+function esc(value){
+ return String(value).replace(/[&<>"']/g,ch=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ }[ch]));
+}
+
+function currentClass(){
+ return data.classes.find(c=>c.id===currentId);
+}
+
+function localDate(d=new Date()){
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,'0');
+ const day=String(d.getDate()).padStart(2,'0');
+ return `${y}-${m}-${day}`;
+}
+
+function recordDate(r){
+ if(r.dateISO)return r.dateISO;
+ const m=String(r.date||'').match(/(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
+ return m?`${m[1]}-${String(m[2]).padStart(2,'0')}-${String(m[3]).padStart(2,'0')}`:'';
+}
+
+function mondayOf(day){
+ const d=new Date(day+'T12:00:00');
+ d.setDate(d.getDate()-((d.getDay()+6)%7));
+ return localDate(d);
+}
+
+function plusDays(day,n){
+ const d=new Date(day+'T12:00:00');
+ d.setDate(d.getDate()+n);
+ return localDate(d);
+}
+
+function weekText(start){
+ return `${start} ～ ${plusDays(start,6)}`;
+}
+
+function allWeeks(){
+ const weeks=new Set([mondayOf(localDate())]);
+ data.classes.forEach(c=>(c.records||[]).forEach(r=>{
+  const day=recordDate(r);
+  if(day)weeks.add(mondayOf(day));
+ }));
+ return [...weeks].sort().reverse();
+}
+
+function gradeStats(grade){
+ return data.classes
+ .filter(c=>Number(c.grade)===grade)
+ .map(c=>{
+  const records=(c.records||[]).filter(r=>{
+   const day=recordDate(r);
+   return day&&mondayOf(day)===selectedWeek;
+  });
+  const average=records.length
+   ?records.reduce((sum,r)=>sum+Number(r.total),0)/records.length
+   :0;
+  return {name:c.name,count:records.length,average};
+ })
+ .filter(s=>s.count>0)
+ .sort((a,b)=>b.average-a.average||a.name.localeCompare(b.name,'zh-Hant'));
+}
+
 function renderAnalysis(){
- const chart=document.getElementById('classChart');
- const ranked=document.getElementById('rankingTable');
- let chartHTML='', rankHTML='';
+ const select=document.getElementById('weekSelect');
+ const weeks=allWeeks();
+ if(!weeks.includes(selectedWeek))selectedWeek=weeks[0];
+
+ select.innerHTML=weeks.map(w=>
+  `<option value="${w}" ${w===selectedWeek?'selected':''}>${weekText(w)}</option>`
+ ).join('');
+
+ let chart='',ranking='';
+
  for(let grade=1;grade<=3;grade++){
-  const stats=classStats(grade);
-  const recorded=stats.filter(s=>s.count>0);
-  chartHTML+=`<div class="grade-analysis"><div class="grade-heading">${grade}年級</div>`;
-  if(!recorded.length){
-   chartHTML+='<div class="rank-empty">尚無評分資料</div>';
+  const stats=gradeStats(grade);
+
+  chart+=`<div class="grade-heading">${grade}年級</div>`;
+
+  if(!stats.length){
+   chart+='<div class="rank-empty">本週尚無評分資料</div>';
   }else{
-   chartHTML+=recorded.map(s=>`<div class="bar-line"><div class="bar-name" title="${esc(s.name)}">${esc(s.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.max(0,Math.min(100,s.average/30*100))}%"></div></div><div class="bar-value">${s.average.toFixed(1)}</div></div>`).join('');
+   chart+=stats.map(s=>`
+    <div class="bar-line">
+     <div>${esc(s.name)}</div>
+     <div class="bar-track">
+      <div class="bar-fill" style="width:${Math.max(0,Math.min(100,s.average/30*100))}%;height:100%"></div>
+     </div>
+     <div>${s.average.toFixed(1)}</div>
+    </div>
+   `).join('');
   }
-  chartHTML+='</div>';
-  rankHTML+=`<div class="grade-analysis"><div class="grade-heading">${grade}年級排名</div>`;
-  if(!recorded.length){
-   rankHTML+='<div class="rank-empty">尚無評分資料</div>';
+
+  ranking+=`<div class="grade-heading">${grade}年級排名</div>`;
+
+  if(!stats.length){
+   ranking+='<div class="rank-empty">本週尚無評分資料</div>';
   }else{
-   rankHTML+=`<table class="rank-table"><tbody>${recorded.map((s,i)=>`<tr><td class="rank-number">第 ${i+1} 名</td><td>${esc(s.name)}<div class="date">共 ${s.count} 次評分</div></td><td class="rank-score">${s.average.toFixed(1)} 分</td></tr>`).join('')}</tbody></table>`;
+   ranking+=`<table><tbody>${
+    stats.map((s,i)=>`
+     <tr>
+      <td class="rank-number">第 ${i+1} 名</td>
+      <td>${esc(s.name)}<div class="date">本週 ${s.count} 天有評分</div></td>
+      <td class="rank-score">${s.average.toFixed(1)} 分</td>
+     </tr>
+    `).join('')
+   }</tbody></table>`;
   }
-  rankHTML+='</div>';
  }
- chart.innerHTML=chartHTML;
- ranked.innerHTML=rankHTML;
+
+ document.getElementById('classChart').innerHTML=chart;
+ document.getElementById('rankingTable').innerHTML=ranking;
 }
-function render(){
- document.getElementById('today').textContent=new Date().toLocaleDateString('zh-TW',{year:'numeric',month:'long',day:'numeric'});
- const list=document.getElementById('classList');list.innerHTML='';
+
+function renderClassList(){
+ const list=document.getElementById('classList');
+ list.innerHTML='';
+
  for(let grade=1;grade<=3;grade++){
-  const heading=document.createElement('div');heading.className='grade-side-heading';heading.textContent=`${grade}年級`;list.appendChild(heading);
+  const heading=document.createElement('div');
+  heading.className='grade-side-heading';
+  heading.textContent=`${grade}年級`;
+  list.appendChild(heading);
+
   data.classes.filter(c=>Number(c.grade)===grade).forEach(c=>{
-   const b=document.createElement('button');b.className='class-btn'+(c.id===current?' active':'');
-   b.innerHTML=`<span>${esc(c.name)}</span><span>›</span>`;
-   b.onclick=()=>{current=c.id;scores={};render()};list.appendChild(b);
+   const button=document.createElement('button');
+   button.className='class-btn'+(c.id===currentId?' active':'');
+   button.innerHTML=`<span>${esc(c.name)}</span><span>›</span>`;
+   button.onclick=()=>{
+    currentId=c.id;
+    scores={};
+    render();
+   };
+   list.appendChild(button);
   });
  }
- if(!active()){current=data.classes[0]?.id||null}
- document.getElementById('currentClass').textContent=active()?`${active().grade}年級・${active().name}`:'尚未建立班級';
- const grid=document.getElementById('ratingGrid');grid.innerHTML='';
- items.forEach(([name,desc],i)=>{const card=document.createElement('div');card.className='item';card.innerHTML=`<div class="item-head"><div><div class="item-name">${name}</div><div class="item-desc">${desc}</div></div></div><div class="score-row">${[1,2,3,4,5].map(n=>`<button class="score ${scores[i]===n?'selected':''}" data-i="${i}" data-n="${n}">${n} 分</button>`).join('')}</div>`;card.querySelectorAll('.score').forEach(b=>b.onclick=()=>{scores[+b.dataset.i]=+b.dataset.n;renderScore()});grid.appendChild(card)});
- renderScore();renderHistory();renderAnalysis();
 }
-function renderScore(){
- document.querySelectorAll('.score').forEach(b=>b.classList.toggle('selected',scores[+b.dataset.i]===+b.dataset.n));
- const vals=Object.values(scores),total=vals.reduce((a,b)=>a+b,0);
- document.getElementById('total').textContent=total;
- document.getElementById('completed').textContent=`${vals.length} / 6`;
+
+function renderScores(){
+ const grid=document.getElementById('ratingGrid');
+ grid.innerHTML='';
+
+ items.forEach(([name,desc],index)=>{
+  const card=document.createElement('div');
+  card.className='item';
+
+  card.innerHTML=`
+   <div class="item-name">${name}</div>
+   <div class="item-desc">${desc}</div>
+   <div class="score-row">
+    ${[0,1,2,3,4,5].map(n=>`
+     <button class="score ${scores[index]===n?'selected':''}"
+      data-index="${index}" data-value="${n}">扣 ${n}</button>
+    `).join('')}
+   </div>
+  `;
+
+  card.querySelectorAll('.score').forEach(button=>{
+   button.onclick=()=>{
+    scores[Number(button.dataset.index)]=Number(button.dataset.value);
+    updateScoreSummary();
+   };
+  });
+
+  grid.appendChild(card);
+ });
+
+ updateScoreSummary();
 }
+
+function updateScoreSummary(){
+ document.querySelectorAll('.score').forEach(button=>{
+  button.classList.toggle(
+   'selected',
+   scores[Number(button.dataset.index)]===Number(button.dataset.value)
+  );
+ });
+
+ const values=Object.values(scores);
+ const deduction=values.reduce((a,b)=>a+b,0);
+
+ document.getElementById('total').textContent=30-deduction;
+ document.getElementById('deductionText').textContent=`目前總扣分：${deduction} 分`;
+ document.getElementById('completed').textContent=`${values.length} / 6`;
+}
+
 function renderHistory(){
- const c=active(), el=document.getElementById('historyTable');
- if(!c||!c.records.length){el.innerHTML='<div class="empty">目前沒有評分紀錄</div>';return}
- el.innerHTML=`<table><thead><tr><th>日期時間</th><th>總分</th><th>明細</th></tr></thead><tbody>${[...c.records].reverse().map(r=>`<tr><td>${esc(r.date)}</td><td><strong>${r.total} / 30</strong></td><td>${r.scores.join('、')}</td></tr>`).join('')}</tbody></table>`;
+ const c=currentClass();
+ const target=document.getElementById('historyTable');
+
+ if(!c||!c.records.length){
+  target.innerHTML='<div class="empty">目前沒有評分紀錄</div>';
+  return;
+ }
+
+ const records=[...c.records].sort((a,b)=>
+  recordDate(b).localeCompare(recordDate(a))
+ );
+
+ target.innerHTML=`
+  <table>
+   <thead>
+    <tr><th>日期</th><th>總扣分</th><th>實得分數</th><th>各項扣分</th></tr>
+   </thead>
+   <tbody>
+    ${records.map(r=>`
+     <tr>
+      <td>${esc(recordDate(r))}</td>
+      <td>${r.deduction??(30-r.total)} 分</td>
+      <td><strong>${r.total} / 30</strong></td>
+      <td>${(r.scores||[]).join('、')}</td>
+     </tr>
+    `).join('')}
+   </tbody>
+  </table>
+ `;
 }
+
+function render(){
+ renderClassList();
+
+ const c=currentClass();
+ document.getElementById('today').textContent=
+  new Date().toLocaleDateString('zh-TW');
+
+ document.getElementById('currentClass').textContent=
+  c?`${c.grade}年級・${c.name}`:'尚未建立班級';
+
+ renderScores();
+ renderHistory();
+ renderAnalysis();
+}
+
 document.getElementById('addClass').onclick=()=>{
  const gradeText=prompt('請輸入年級（1、2 或 3）','1');
  if(!['1','2','3'].includes((gradeText||'').trim()))return;
+
  const grade=Number(gradeText.trim());
  const name=prompt('請輸入班級名稱（例如：14班）');
  if(!name||!name.trim())return;
- if(data.classes.some(c=>Number(c.grade)===grade&&c.name.trim()===name.trim())){alert('這個年級已經有相同班級名稱。');return}
- const id='g'+grade+'c'+Date.now();
- data.classes.push({id,grade,name:name.trim(),records:[]});current=id;scores={};persist();render();
+
+ if(data.classes.some(c=>
+  Number(c.grade)===grade&&c.name.trim()===name.trim()
+  )){
+  alert('這個年級已有相同班級名稱。');
+  return;
+ }
+
+ const id=`g${grade}-${Date.now()}`;
+ data.classes.push({id,grade,name:name.trim(),records:[]});
+ currentId=id;
+ scores={};
+ saveData();
+ render();
 };
-document.getElementById('renameClass').onclick=()=>{const c=active();if(!c)return;const name=prompt(`請輸入 ${c.grade}年級 的新班級名稱`,c.name);if(name&&name.trim()){c.name=name.trim();persist();render()}};
-document.getElementById('save').onclick=()=>{const c=active();if(!c)return;if(Object.keys(scores).length!==6){alert('請先完成全部 6 個項目的評分。');return}const values=items.map((_,i)=>scores[i]);c.records.push({date:new Date().toLocaleString('zh-TW'),scores:values,total:values.reduce((a,b)=>a+b,0)});persist();scores={};render();alert('評分已儲存！')};
-document.getElementById('reset').onclick=()=>{scores={};renderScore();document.querySelectorAll('.score').forEach(b=>b.classList.remove('selected'))};
-document.getElementById('clearHistory').onclick=()=>{const c=active();if(c&&confirm(`確定清除 ${c.name} 的所有評分紀錄？`)){c.records=[];persist();renderHistory();renderAnalysis()}};
-document.getElementById('export').onclick=()=>{const rows=[['班級','日期時間',...items.map(x=>x[0]),'總分']];data.classes.forEach(c=>c.records.forEach(r=>rows.push([c.name,r.date,...r.scores,r.total])));const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='cleanliness-rating-records.csv';a.click();URL.revokeObjectURL(a.href)};
+
+document.getElementById('renameClass').onclick=()=>{
+ const c=currentClass();
+ if(!c)return;
+
+ const name=prompt('修改班級名稱',c.name);
+ if(name&&name.trim()){
+  c.name=name.trim();
+  saveData();
+  render();
+ }
+};
+
+document.getElementById('save').onclick=()=>{
+ const c=currentClass();
+ if(!c)return;
+
+ if(Object.keys(scores).length!==6){
+  alert('請完成全部 6 個項目的扣分選擇，沒有缺失可選扣 0。');
+  return;
+ }
+
+ const today=localDate();
+ const values=items.map((_,i)=>scores[i]);
+ const deduction=values.reduce((a,b)=>a+b,0);
+ const old=(c.records||[]).find(r=>recordDate(r)===today);
+
+ if(old&&!confirm('今天已經評分過，要取代原本紀錄嗎？'))return;
+
+ const record={
+  dateISO:today,
+  date:new Date().toLocaleString('zh-TW'),
+  scores:values,
+  deduction,
+  total:30-deduction
+ };
+
+ if(old)Object.assign(old,record);
+ else c.records.push(record);
+
+ saveData();
+ scores={};
+ render();
+ alert('今日評分已儲存！');
+};
+
+document.getElementById('reset').onclick=()=>{
+ scores={};
+ updateScoreSummary();
+};
+
+document.getElementById('clearHistory').onclick=()=>{
+ const c=currentClass();
+ if(c&&confirm('確定清除此班所有評分紀錄？')){
+  c.records=[];
+  saveData();
+  render();
+ }
+};
+
+document.getElementById('weekSelect').onchange=e=>{
+ selectedWeek=e.target.value;
+ renderAnalysis();
+};
+
+document.getElementById('export').onclick=()=>{
+ const rows=[[
+  '年級','班級','日期',
+  ...items.map(x=>x[0]+'扣分'),
+  '總扣分','實得分數'
+ ]];
+
+ data.classes.forEach(c=>(c.records||[]).forEach(r=>{
+  rows.push([
+   c.grade,c.name,recordDate(r),
+   ...(r.scores||[]),
+   r.deduction??(30-r.total),
+   r.total
+  ]);
+ }));
+
+ const csv='\uFEFF'+rows.map(row=>
+  row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')
+ ).join('\r\n');
+
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;
+ a.download='cleanliness-rating-records.csv';
+ a.click();
+ URL.revokeObjectURL(url);
+};
+
 render();
 </script>
 </body>
