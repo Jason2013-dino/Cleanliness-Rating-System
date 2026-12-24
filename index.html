@@ -18,7 +18,7 @@ select{min-width:150px}button{cursor:pointer;background:var(--blue);color:white;
 .area{border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden}.area h3{margin:0;padding:13px 15px;background:#f7f9ff;font-size:16px}
 .area-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 12px;padding:8px 14px}
 .checkrow{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid #edf1f7;min-height:48px}
-.checkrow input{width:19px;height:19px;accent-color:var(--blue);flex:none}.checkrow .desc{flex:1}.code{font-weight:700;color:#475569;font-size:12px;min-width:34px}.minus{color:var(--red);font-weight:700;white-space:nowrap}
+.checkrow input{width:19px;height:19px;accent-color:var(--blue);flex:none}.checkrow .desc{flex:1}.checkrow.no-issue{background:#f0fdf4;border-radius:9px;padding-left:10px;margin:4px 0}.checkrow.no-issue .desc{font-weight:700;color:#166534}.checkrow.no-issue input{accent-color:#16a34a}.code{font-weight:700;color:#475569;font-size:12px;min-width:34px}.minus{color:var(--red);font-weight:700;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
 .scroll{overflow:auto}.empty{color:var(--muted);padding:18px 0}.status{font-size:13px;color:var(--muted)}
 @media(max-width:600px){.panel{padding:15px}h1{font-size:20px}.area-list{grid-template-columns:1fr}}
@@ -121,10 +121,23 @@ $("historyGrade").onchange=()=>{fillClasses("historyGrade","historyClass");rende
 const today=new Date();const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $("date").value=localDate;$("week").value=localDate;
 function drawAreas(){
- $("areas").innerHTML=AREAS.map(area=>`<div class="area"><h3>${area.name}</h3><div class="area-list">${
-  area.items.map(([id,label,points])=>`<label class="checkrow"><input type="checkbox" data-item="${id}"><span class="code">${id}</span><span class="desc">${label}</span><span class="minus">-${points} 分</span></label>`).join("")
- }</div></div>`).join("");
- $("areas").querySelectorAll("input[type=checkbox]").forEach(el=>el.addEventListener("change",updateTotals));
+ $("areas").innerHTML=AREAS.map(area=>`<div class="area"><h3>${area.name}</h3><div class="area-list">
+  <label class="checkrow no-issue"><input type="checkbox" data-no-issue="${area.key}"><span class="desc">無問題（本區無違規，0 分）</span></label>
+  ${area.items.map(([id,label,points])=>`<label class="checkrow"><input type="checkbox" data-item="${id}" data-area="${area.key}"><span class="code">${id}</span><span class="desc">${label}</span><span class="minus">-${points} 分</span></label>`).join("")}
+ </div></div>`).join("");
+ $("areas").querySelectorAll('input[data-no-issue]').forEach(el=>el.addEventListener("change",()=>{
+  if(el.checked){
+   $("areas").querySelectorAll(`input[data-area="${el.dataset.noIssue}"]`).forEach(item=>item.checked=false);
+  }
+  updateTotals();
+ }));
+ $("areas").querySelectorAll('input[data-item]').forEach(el=>el.addEventListener("change",()=>{
+  if(el.checked){
+   const clear=$("areas").querySelector(`input[data-no-issue="${el.dataset.area}"]`);
+   if(clear)clear.checked=false;
+  }
+  updateTotals();
+ }));
 }
 drawAreas();
 function selectedIds(){return [...$("areas").querySelectorAll('input[data-item]:checked')].map(x=>x.dataset.item)}
@@ -135,8 +148,16 @@ function clearChecks(){ $("areas").querySelectorAll('input[type=checkbox]').forE
 function loadRecordIntoForm(){
  const g=$("grade").value,c=$("className").value,d=$("date").value;
  const rec=records.find(r=>r.grade===g&&r.cls===c&&r.date===d);
- clearChecks();if(rec){const ids=Array.isArray(rec.selectedIds)?rec.selectedIds:[];ids.forEach(id=>{const el=$("areas").querySelector(`[data-item="${id}"]`);if(el)el.checked=true});updateTotals();$("message").textContent="已載入這個班級當日的雲端評分，可修改後重新儲存。"}
- else $("message").textContent="";
+ clearChecks();if(rec){
+  const ids=Array.isArray(rec.selectedIds)?rec.selectedIds:[];
+  ids.forEach(id=>{const el=$("areas").querySelector(`[data-item="${id}"]`);if(el)el.checked=true});
+  AREAS.forEach(area=>{
+   const hasViolation=area.items.some(item=>ids.includes(item[0]));
+   const clear=$("areas").querySelector(`input[data-no-issue="${area.key}"]`);
+   if(clear)clear.checked=!hasViolation;
+  });
+  updateTotals();$("message").textContent="已載入這個班級當日的雲端評分，可修改後重新儲存。"
+ } else $("message").textContent="";
 }
 $("grade").onchange=()=>{fillClasses("grade","className");loadRecordIntoForm()};
 $("className").onchange=loadRecordIntoForm;$("date").onchange=loadRecordIntoForm;
