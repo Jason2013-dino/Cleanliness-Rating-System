@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cleanliness Rating System｜整潔評分系統</title>
+<style>
+:root{
+  --navy:#172554;--blue:#315fce;--blue-dark:#2449a6;--sky:#eaf1ff;
+  --bg:#f3f6fc;--ink:#182338;--muted:#68758b;--line:#e3e9f3;
+  --red:#c2413a;--green:#16845b;--shadow:0 10px 30px rgba(31,55,100,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#eaf0ff 0,#f5f7fc 300px,var(--bg) 100%);color:var(--ink);font-family:Inter,Arial,"Noto Sans TC",sans-serif;line-height:1.55}
+header{
+  position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(120deg,#172554 0%,#244a9d 58%,#3975d8 100%);
+  padding:34px max(20px,calc((100% - 1120px)/2)) 32px;
+  border:0;box-shadow:0 8px 26px rgba(23,37,84,.18)
+}
+header:after{content:"";position:absolute;width:310px;height:310px;border:1px solid #ffffff20;border-radius:50%;right:8%;top:-205px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+header h1{position:relative;z-index:1;font-size:clamp(23px,3vw,30px);letter-spacing:.2px;margin:0 0 7px;font-weight:800}
+header p{position:relative;z-index:1;margin:0;color:#dbe7ff;font-size:14px}
+main{max-width:1120px;margin:28px auto 60px;padding:0 18px}
+.panel{background:#fff;border:1px solid #e7ecf5;border-radius:18px;padding:23px;margin-bottom:19px;box-shadow:var(--shadow)}
+h2{display:flex;align-items:center;gap:10px;font-size:18px;letter-spacing:.1px;margin:0 0 19px;color:#1d2b45}
+h2:before{content:"";width:5px;height:21px;border-radius:8px;background:linear-gradient(180deg,#5685ee,#2854bd);display:inline-block}
+.controls{display:flex;flex-wrap:wrap;gap:13px;align-items:end}
+.controls>div{min-width:155px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px;font-weight:600}
+select,input,button{font:inherit;border:1px solid #dce4f0;border-radius:11px;padding:11px 13px;background:#fff;color:var(--ink);transition:border-color .18s,box-shadow .18s,transform .18s}
+select,input{min-height:43px}
+select:focus,input:focus{outline:none;border-color:#6b91e8;box-shadow:0 0 0 3px #315fce18}
+select{min-width:165px}
+button{cursor:pointer;background:linear-gradient(135deg,#386bd8,#2853b8);color:#fff;border:0;font-weight:700;min-height:43px;padding:11px 17px;box-shadow:0 4px 10px #315fce22}
+button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04);box-shadow:0 7px 15px #315fce30}
+button.secondary{background:#edf3ff;color:#2d58b7;box-shadow:none;border:1px solid #dce7ff}
+button.secondary:hover:not(:disabled){background:#e2ecff}
+button:disabled{opacity:.48;cursor:not-allowed;box-shadow:none}
+.hint{font-size:13px;color:var(--muted);margin:12px 0 0;line-height:1.7}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:linear-gradient(145deg,#f7f9ff,#edf3ff);border:1px solid #e3ebfb;border-radius:14px;padding:13px 17px;min-width:145px;flex:0 0 auto}
+.stat span{font-size:12px;color:#63718b;font-weight:600}
+.stat b{font-size:24px;display:block;margin-top:2px;color:#203d7c;letter-spacing:-.4px}
+.area{border:1px solid var(--line);border-radius:15px;margin:15px 0;overflow:hidden;background:#fff}
+.area h3{margin:0;padding:14px 17px;background:linear-gradient(90deg,#eef3ff,#f8faff);font-size:15px;color:#243d72;border-bottom:1px solid #e5ecf8}
+.area-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:0 18px;padding:10px 16px 13px}
+.checkrow{display:flex;align-items:center;gap:10px;padding:11px 7px;border-bottom:1px solid #f0f2f7;min-height:49px;border-radius:7px;font-size:14px;margin:0}
+.checkrow:hover{background:#f8faff}
+.checkrow input{width:18px;height:18px;accent-color:var(--blue);flex:none;margin:0}
+.checkrow .desc{flex:1;color:#334155}
+.checkrow.no-issue{background:#effaf5;border:1px solid #d7f1e4;border-radius:10px;padding:10px 12px;margin:5px 0 7px;grid-column:1/-1}
+.checkrow.no-issue .desc{font-weight:700;color:#14734e}
+.checkrow.no-issue input{accent-color:var(--green)}
+.code{font-weight:800;color:#53627a;font-size:11px;min-width:34px;letter-spacing:.2px}
+.minus{color:var(--red);font-weight:750;white-space:nowrap;font-size:13px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;min-width:580px}
+th,td{text-align:left;padding:12px 13px;border-bottom:1px solid #edf0f6}
+th{color:#64728a;font-weight:700;background:#f7f9fd;font-size:12px;white-space:nowrap}
+th:first-child{border-radius:9px 0 0 0}th:last-child{border-radius:0 9px 0 0}
+tbody tr:hover td{background:#f8faff}
+tbody tr:last-child td{border-bottom:0}
+.scroll{overflow:auto;border:1px solid #edf0f6;border-radius:12px}
+.empty{color:var(--muted);padding:18px 0}.status{font-size:13px;color:var(--muted)}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calendar-weekday,.calendar-day{padding:9px 4px;text-align:center;border-radius:10px;font-size:13px}
+.calendar-weekday{font-weight:800;color:#64728a;background:#f5f7fc}
+.calendar-day{min-height:67px;border:1px solid #e7ecf5;background:#fff;cursor:pointer;color:var(--ink)}
+.calendar-day:hover{border-color:#7194e6;background:#f5f8ff}.calendar-day.selected{outline:2px solid var(--blue);background:#edf3ff}
+.calendar-day.other{opacity:.35}.calendar-day .daynum{font-weight:800;display:block}.calendar-day .daymeta{font-size:10px;color:var(--muted);display:block;margin-top:3px;line-height:1.25}
+.calendar-day.complete{background:#effaf5;border-color:#ccebdc}.calendar-day.partial{background:#fff8e8;border-color:#f3e2b5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}.legend span{display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#cbd5e1}.dot.done{background:#20a36b}.dot.partial{background:#e2a52e}
+.chart-list{display:grid;gap:10px;margin:12px 0 18px}.chart-row{display:grid;grid-template-columns:minmax(115px,180px) 1fr 58px;align-items:center;gap:10px;font-size:13px}.chart-track{height:12px;background:#edf1f8;border-radius:99px;overflow:hidden}.chart-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#6d91ed,#315fce)}.chart-fill.low{background:linear-gradient(90deg,#43bd8b,#16845b)}
+tr td .mini-btn{min-height:30px;padding:5px 9px;font-size:12px;margin:2px;box-shadow:none}.trend-chart{display:flex;align-items:flex-end;gap:7px;min-height:190px;padding:18px 8px 28px;border:1px solid #edf0f6;border-radius:12px;overflow-x:auto}.trend-col{min-width:34px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:160px;gap:5px}.trend-bar{width: min(28px,75%);min-height:2px;background:linear-gradient(180deg,#6d91ed,#315fce);border-radius:6px 6px 0 0}.trend-val,.trend-label{font-size:10px;color:var(--muted);white-space:nowrap}.trend-label{writing-mode:vertical-rl;max-height:48px}
+@media(max-width:700px){.calendar-grid{gap:3px}.calendar-day{min-height:58px;padding:6px 1px}.calendar-day .daymeta{font-size:9px}.chart-row{grid-template-columns:90px 1fr 45px;gap:6px}.trend-chart{gap:4px}}
+#authPanel{border-top:4px solid #4775d5}
+#cloudStatus{padding:9px 12px;background:#f6f8fc;border-radius:9px}
+#message{font-weight:600}
+#save{min-width:180px}
+@media(max-width:700px){
+  header{padding:26px 20px}
+  main{margin:18px auto 40px;padding:0 12px}
+  .panel{padding:17px;border-radius:15px}
+  .controls{align-items:stretch}
+  .controls>div{flex:1 1 100%;min-width:0}
+  .controls select,.controls input{width:100%}
+  .controls button{flex:1 1 auto}
+  .area-list{grid-template-columns:1fr;padding:8px 11px 11px}
+  .stat{flex:1 1 125px;min-width:0}
+}
+</style>
+</head>
+<body>
+<header><h1>Cleanliness Rating System</h1><p>整潔評分系統｜每日四區評分・每週分年級排名・雲端同步</p></header>
+<main>
+<section class="panel" id="authPanel">
+<h2>雲端帳號登入</h2>
+<div class="controls" id="loginControls">
+<div><label for="loginEmail">電子郵件</label><input id="loginEmail" type="email" autocomplete="username" placeholder="管理員電子郵件"></div>
+<div><label for="loginPassword">密碼</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="登入密碼"></div>
+<button id="loginBtn">管理員登入</button>
+<button class="secondary" id="anonymousBtn" type="button">匿名觀看（免帳號）</button>
+</div>
+<div class="controls" id="logoutControls" style="display:none"><span id="accountInfo" class="hint"></span><button class="secondary" id="logoutBtn">登出</button></div>
+<p class="hint" id="cloudStatus">尚未登入。登入後才能讀取雲端評分資料。</p>
+<p class="hint" id="roleNotice" style="display:none"></p>
+</section>
+
+<section class="panel" id="scoreSetupPanel" style="display:none">
+<h2>每日評分設定</h2>
+<div class="controls">
+<div><label for="grade">年級</label><select id="grade"></select></div>
+<div><label for="className">班級</label><select id="className"></select></div>
+<div><label for="date">評分日期</label><input id="date" type="date"></div>
+</div>
+<p class="hint">每個班級每天都要評分以下四個區域。勾選違規項目即自動扣分；未勾選代表該項目合格。每日總扣分越少越好，每週依平均每日扣分由低至高排名。</p>
+</section>
+
+<section class="panel" id="scorePanel" style="display:none">
+<h2>評分項目</h2>
+<div id="areas"></div>
+<div class="stats" style="margin-top:16px">
+<div class="stat"><span>違規項目數</span><b id="checkedCount">0</b></div>
+<div class="stat"><span>今日總扣分</span><b id="deductTotal">0</b></div>
+</div>
+<div class="controls" style="margin-top:16px"><button id="save" disabled>儲存今日四區評分</button><button class="secondary" id="clear">清除所有勾選</button><span id="message" class="status"></span></div>
+</section>
+
+<section class="panel" id="calendarPanel">
+<h2>每日評分日曆</h2>
+<div class="calendar-head"><div class="controls"><div><label for="calendarMonth">選擇月份</label><input type="month" id="calendarMonth"></div><button class="secondary" id="calendarToday">回到今天</button></div><div class="legend"><span><i class="dot done"></i>全部班級已評分</span><span><i class="dot partial"></i>部分完成</span><span><i class="dot"></i>尚未評分</span></div></div>
+<div class="calendar-grid" id="calendarGrid"></div>
+<p class="hint" id="calendarSummary">點選日期查看當天各班評分狀態。</p>
+<div class="scroll"><table><thead><tr><th>年級</th><th>班級</th><th>評分狀態</th><th>總扣分</th><th>操作</th></tr></thead><tbody id="dailyRecords"></tbody></table></div>
+</section>
+
+<section class="panel">
+<h2>每週排名</h2>
+<div class="controls"><div><label for="week">選擇該週任一日期</label><input type="date" id="week"></div><button class="secondary" id="refresh">更新排名</button><button id="exportWeeklyExcel">匯出全校本週 Excel</button></div>
+<p class="hint">統計週期為週一至週日。每班每天以四個區域的總扣分合計；排名依本週已評分日的平均總扣分由低至高排列。各年級分開排名。</p>
+<div class="stats" id="weekSummary" style="margin:12px 0"></div>
+<div id="weeklyCharts"></div>
+<div class="scroll"><table><thead><tr><th>排名</th><th>班級</th><th>評分天數</th><th>平均每日扣分</th><th>本週累計扣分</th></tr></thead><tbody id="ranking"></tbody></table></div>
+</section>
+
+<section class="panel" id="monthlyPanel">
+<h2>每月排名</h2>
+<div class="controls"><div><label for="monthPicker">選擇月份</label><input type="month" id="monthPicker"></div><button class="secondary" id="monthRefresh">更新月排名</button></div>
+<p class="hint">依該月份各班已評分日期的平均每日總扣分，由低至高排名；各年級分開計算。</p>
+<div class="scroll"><table><thead><tr><th>排名</th><th>班級</th><th>評分天數</th><th>平均每日扣分</th><th>本月累計扣分</th></tr></thead><tbody id="monthlyRanking"></tbody></table></div>
+</section>
+
+<section class="panel">
+<h2>評分紀錄</h2>
+<div class="controls"><div><label for="historyGrade">年級</label><select id="historyGrade"></select></div><div><label for="historyClass">班級</label><select id="historyClass"></select></div><button class="secondary" id="export">匯出 CSV</button></div>
+<div class="controls" style="margin-top:14px"><div><label for="trendMode">趨勢區間</label><select id="trendMode"><option value="daily">每日扣分</option><option value="weekly">每週平均扣分</option></select></div></div>
+<div id="classTrend" style="margin:12px 0"></div>
+<div class="scroll" style="margin-top:12px"><table><thead><tr><th>日期</th><th>班級</th><th>教室</th><th>廁所</th><th>外掃區</th><th>放學後</th><th>總扣分</th><th>管理</th></tr></thead><tbody id="history"></tbody></table></div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import * as XLSX from "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm";
+import { getAuth, signInWithEmailAndPassword, signInAnonymously, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, get, set, onValue } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDeLwhuw5bswAbDXDpcxjgmd09TcIi-92w",
+  authDomain: "cleanliness-rating-syste-25f8a.firebaseapp.com",
+  databaseURL: "https://cleanliness-rating-syste-25f8a-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "cleanliness-rating-syste-25f8a",
+  storageBucket: "cleanliness-rating-syste-25f8a.firebasestorage.app",
+  messagingSenderId: "107634716730",
+  appId: "1:107634716730:web:4f128a2ce5672b3e7a0503"
+};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app);
+const ADMIN_UID="wqesO8oAtGUUowSRADKAAK0qEqD2";
+const CLASSES={"一年級": ["食品科", "家政科", "園藝科", "機電科", "室設科", "建築科", "化工科", "汽車科甲", "汽車科乙", "機械科甲", "機械科乙", "電機科甲", "電機科乙", "電子科甲", "電子科乙", "資訊科", "綜職科"], "二年級": ["食品科", "家政科", "園藝科", "機電科", "室設科", "建築科", "化工科", "汽車科甲", "汽車科乙", "機械科甲", "機械科乙", "電機科甲", "電機科乙", "電子科甲", "電子科乙", "資訊科", "綜職科"], "三年級": ["食品科", "家政科", "園藝科", "機電科", "室設科", "建築科", "化工科", "汽車科甲", "汽車科乙", "機械科甲", "機械科乙", "電機科甲", "電機科乙", "電子科甲", "電子科乙", "資訊科", "綜職科"]};
+const CLASS_NUMBERS={
+ "一年級":{"食品科":"26-1","家政科":"5","園藝科":"40","機電科":"14","室設科":"41","建築科":"1","化工科":"46","汽車科甲":"23","汽車科乙":"27","機械科甲":"24","機械科乙":"8","電機科甲":"45","電機科乙":"28","電子科甲":"3","電子科乙":"47","資訊科":"43","綜職科":"32"},
+ "二年級":{"食品科":"4","家政科":"44","園藝科":"38","機電科":"16","室設科":"37","建築科":"6","化工科":"26-2","汽車科甲":"13","汽車科乙":"7","機械科甲":"30","機械科乙":"9","電機科甲":"42","電機科乙":null,"電子科甲":"11","電子科乙":"10","資訊科":"39","綜職科":"33"},
+ "三年級":{"食品科":"2","家政科":"20","園藝科":"48","機電科":"17","室設科":"18","建築科":"12","化工科":"34","汽車科甲":"15","汽車科乙":"29","機械科甲":"19","機械科乙":"31","電機科甲":"36","電機科乙":"21","電子科甲":"25","電子科乙":null,"資訊科":"22","綜職科":"35"}
+};
+function classLabel(grade,cls){
+ const no=CLASS_NUMBERS[grade]?.[cls];
+ return no ? `${cls}（外掃${no}）` : `${cls}（外掃未編號）`;
+}
+const AREAS=[
+ {key:"classroom",name:"教室評分標準",items:[
+  ["A01","走廊、花圃髒汙",2],["B02","教室地板髒汙",2],["C03","窗戶玻璃髒汙",2],
+  ["D04","窗溝髒汙或有雜物",2],["E05","窗台髒汙或有雜物",2],["F06","洗手檯或飲水機髒汙",2],
+  ["G07","垃圾半桶或滿溢、回收未壓扁或分類",2],["H08","黑板未清",2],["I09","加強區域未淨",2]
+ ]},
+ {key:"toilet",name:"廁所評分標準",items:[
+  ["a01","大小便池不潔",2],["b02","垃圾滿溢",2],["c03","地板不潔",2],
+  ["d04","洗手台不潔",2],["e05","外部走廊",2],["f06","掃具放置凌亂",2],["g07","加強區域未淨",2]
+ ]},
+ {key:"outdoor",name:"外掃區評分標準",items:[
+  ["o01","人為垃圾",2],["o02","垃圾半桶或滿桶",2],["o03","階梯、走廊、地板髒汙",2],["o04","掃具櫃凌亂",2]
+ ]},
+ {key:"afterSchool",name:"放學後評分標準",items:[
+  ["p01","前後門未關",5],["p02","窗戶沒關",5],["p03","電扇未關",5],
+  ["p04","黑板未擦",5],["p05","水果",10],["p06","冷氣未關",5]
+ ]}
+];
+const recordsRef=ref(db,"records");
+const $=id=>document.getElementById(id);
+let currentUser=null,cloudReady=false,stopListener=null,records=[];
+function allItems(){return AREAS.flatMap(a=>a.items.map(x=>({id:x[0],area:a.key,label:x[1],points:x[2]})))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function fillGrades(id){$(id).innerHTML=Object.keys(CLASSES).map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("")}
+function fillClasses(gid,cid){let g=$(gid).value;$(cid).innerHTML=CLASSES[g].map(c=>`<option value="${esc(c)}">${esc(classLabel(g,c))}</option>`).join("")}
+fillGrades("grade");fillGrades("historyGrade");fillClasses("grade","className");fillClasses("historyGrade","historyClass");
+$("grade").onchange=()=>fillClasses("grade","className");
+$("historyGrade").onchange=()=>{fillClasses("historyGrade","historyClass");renderHistory()};
+const today=new Date();const localDate=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$("date").value=localDate;$("week").value=localDate;$("calendarMonth").value=localDate.slice(0,7);$("monthPicker").value=localDate.slice(0,7);
+function drawAreas(){
+ $("areas").innerHTML=AREAS.map(area=>`<div class="area"><h3>${area.name}</h3><div class="area-list">
+  <label class="checkrow no-issue"><input type="checkbox" data-no-issue="${area.key}"><span class="desc">無問題（本區無違規，0 分）</span></label>
+  ${area.items.map(([id,label,points])=>`<label class="checkrow"><input type="checkbox" data-item="${id}" data-area="${area.key}"><span class="code">${id}</span><span class="desc">${label}</span><span class="minus">-${points} 分</span></label>`).join("")}
+ </div></div>`).join("");
+ $("areas").querySelectorAll('input[data-no-issue]').forEach(el=>el.addEventListener("change",()=>{
+  if(el.checked){
+   $("areas").querySelectorAll(`input[data-area="${el.dataset.noIssue}"]`).forEach(item=>item.checked=false);
+  }
+  updateTotals();
+ }));
+ $("areas").querySelectorAll('input[data-item]').forEach(el=>el.addEventListener("change",()=>{
+  if(el.checked){
+   const clear=$("areas").querySelector(`input[data-no-issue="${el.dataset.area}"]`);
+   if(clear)clear.checked=false;
+  }
+  updateTotals();
+ }));
+}
+drawAreas();
+function selectedIds(){return [...$("areas").querySelectorAll('input[data-item]:checked')].map(x=>x.dataset.item)}
+function itemPoints(id){const x=allItems().find(i=>i.id===id);return x?x.points:0}
+function totalDeduct(ids){return ids.reduce((s,id)=>s+itemPoints(id),0)}
+function updateTotals(){const ids=selectedIds();$("checkedCount").textContent=ids.length;$("deductTotal").textContent=totalDeduct(ids)}
+function clearChecks(){ $("areas").querySelectorAll('input[type=checkbox]').forEach(x=>x.checked=false);updateTotals() }
+function loadRecordIntoForm(){
+ const g=$("grade").value,c=$("className").value,d=$("date").value;
+ const rec=records.find(r=>r.grade===g&&r.cls===c&&r.date===d);
+ clearChecks();if(rec){
+  const ids=Array.isArray(rec.selectedIds)?rec.selectedIds:[];
+  ids.forEach(id=>{const el=$("areas").querySelector(`[data-item="${id}"]`);if(el)el.checked=true});
+  AREAS.forEach(area=>{
+   const hasViolation=area.items.some(item=>ids.includes(item[0]));
+   const clear=$("areas").querySelector(`input[data-no-issue="${area.key}"]`);
+   if(clear)clear.checked=!hasViolation;
+  });
+  updateTotals();$("message").textContent="已載入這個班級當日的雲端評分，可修改後重新儲存。"
+ } else $("message").textContent="";
+}
+$("grade").onchange=()=>{fillClasses("grade","className");loadRecordIntoForm()};
+$("className").onchange=loadRecordIntoForm;$("date").onchange=()=>{loadRecordIntoForm();renderCalendar()};
+async function saveRecord(){
+ if(!currentUser){$("message").textContent="請先登入。";return}
+ if(currentUser.uid!==ADMIN_UID){$("message").textContent="目前帳號只有查看權限，無法修改評分。";return}
+ if(!cloudReady){$("message").textContent="雲端資料尚未載入完成，請稍候。";return}
+ const grade=$("grade").value,cls=$("className").value,date=$("date").value;
+ if(!date){$("message").textContent="請選擇評分日期。";return}
+ const selectedIdsNow=selectedIds(),deduct=totalDeduct(selectedIdsNow);
+ const rec={grade,cls,date,selectedIds:selectedIdsNow,deduct,areaTotals:Object.fromEntries(AREAS.map(a=>[a.key,a.items.filter(x=>selectedIdsNow.includes(x[0])).reduce((s,x)=>s+x[2],0)])),updatedAt:Date.now()};
+ const next=records.filter(r=>!(r.grade===grade&&r.cls===cls&&r.date===date));next.push(rec);
+ $("save").disabled=true;$("message").textContent="正在儲存雲端資料…";
+ try{await set(recordsRef,next);records=next;$("message").textContent="已成功儲存並同步！";renderAllViews()}
+ catch(e){$("message").textContent="儲存失敗："+(e.message||"請檢查網路及資料庫規則")}
+ finally{$("save").disabled=currentUser?.uid!==ADMIN_UID}
+}
+$("save").onclick=saveRecord;$("clear").onclick=()=>{clearChecks();$("message").textContent="已清除勾選，尚未儲存。"};
+function weekRange(value){const d=new Date(value+"T12:00:00"),offset=(d.getDay()+6)%7,m=new Date(d);m.setDate(d.getDate()-offset);const s=new Date(m);s.setDate(m.getDate()+6);const fmt=x=>new Date(x.getTime()-x.getTimezoneOffset()*60000).toISOString().slice(0,10);return [fmt(m),fmt(s)]}
+function getRecordDeduct(r){if(Number.isFinite(r.deduct))return r.deduct;if(Array.isArray(r.deductions))return r.deductions.reduce((a,b)=>a+(Number(b)||0),0);return 0}
+function getWeeklyRows(anchor){
+ const [start,end]=weekRange(anchor);let rows=[];
+ for(const grade of Object.keys(CLASSES))for(const cls of CLASSES[grade]){
+  const rs=records.filter(r=>r.grade===grade&&r.cls===cls&&r.date>=start&&r.date<=end);
+  if(rs.length){const sum=rs.reduce((v,r)=>v+getRecordDeduct(r),0);rows.push({grade,cls,count:rs.length,sum,avg:sum/rs.length})}
+ }
+ return {start,end,rows};
+}
+function rankRows(rows,grade){return rows.filter(r=>r.grade===grade).sort((a,b)=>a.avg-b.avg||a.cls.localeCompare(b.cls,"zh-Hant"))}
+function renderRanking(){
+ const {start,end,rows}=getWeeklyRows($("week").value||$("date").value);const prevDate=new Date(start+"T12:00:00");prevDate.setDate(prevDate.getDate()-7);const prevAnchor=new Date(prevDate.getTime()-prevDate.getTimezoneOffset()*60000).toISOString().slice(0,10);const prev=getWeeklyRows(prevAnchor).rows;
+ let out="",charts="";
+ for(const grade of Object.keys(CLASSES)){
+  const arr=rankRows(rows,grade),old=rankRows(prev,grade);const oldRank=new Map(old.map((r,i)=>[r.cls,i+1]));
+  out+=`<tr><td colspan="5" style="background:#f7f9ff;font-weight:700">${grade}</td></tr>`;
+  arr.forEach((r,i)=>{const before=oldRank.get(r.cls),change=before? (before-(i+1)):null;const tag=change===null?"—":change>0?`↑${change}`:change<0?`↓${Math.abs(change)}`:"持平";out+=`<tr><td>${i+1}</td><td>${esc(classLabel(grade,r.cls))}</td><td>${r.count} 天</td><td>${r.avg.toFixed(2)} 分</td><td>${r.sum} 分 <span class="hint">（名次 ${tag}）</span></td></tr>`});
+  if(!arr.length)out+='<tr><td colspan="5" class="empty">本週尚無評分紀錄</td></tr>';
+  const max=Math.max(1,...arr.map(r=>r.avg));charts+=`<h3 style="margin:18px 0 8px">${grade}｜每週平均扣分</h3><div class="chart-list">${arr.map(r=>`<div class="chart-row"><span>${esc(r.cls)}</span><div class="chart-track"><div class="chart-fill ${r.avg===0?'low':''}" style="width:${Math.max(1,r.avg/max*100)}%"></div></div><b>${r.avg.toFixed(2)}</b></div>`).join("")||'<span class="empty">尚無資料</span>'}</div>`;
+ }
+ $("ranking").innerHTML=out;$("weeklyCharts").innerHTML=charts;$("weekSummary").innerHTML=`<div class="stat"><span>統計週期</span><b style="font-size:15px">${start}～${end}</b></div><div class="stat"><span>本週已評分班級</span><b>${rows.length}</b></div>`;
+}
+
+$("refresh").onclick=renderRanking;$("week").onchange=renderRanking;
+$("exportWeeklyExcel").onclick=()=>{
+ if(!cloudReady){alert("請先登入並等待雲端資料載入完成，再匯出。");return}
+ const anchor=$("week").value||$("date").value;
+ const {start,end,rows}=getWeeklyRows(anchor);
+ const dateKeys=Array.from({length:7},(_,i)=>{const d=new Date(start+"T12:00:00");d.setDate(d.getDate()+i);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)});
+ const summary=[["年級","排名","班級","已評分天數","平均每日扣分","本週累計扣分","本週狀態"]];
+ const detail=[["年級","班級","日期","教室扣分","廁所扣分","外掃區扣分","放學後扣分","每日總扣分","評分狀態","違規項目"]];
+ const allClasses=[];
+ for(const grade of Object.keys(CLASSES)){
+  const ranked=rankRows(rows,grade),rankMap=new Map(ranked.map((r,i)=>[r.cls,i+1]));
+  for(const cls of CLASSES[grade]){
+   const rs=records.filter(r=>r.grade===grade&&r.cls===cls&&r.date>=start&&r.date<=end);
+   const sum=rs.reduce((v,r)=>v+getRecordDeduct(r),0);
+   const avg=rs.length?sum/rs.length:null;
+   summary.push([grade,rankMap.get(cls)||"",classLabel(grade,cls),rs.length,avg===null?"":Number(avg.toFixed(2)),sum,rs.length?`已評分 ${rs.length}/7 天`:"本週尚未評分"]);
+   allClasses.push({grade,cls,rs});
+   for(const date of dateKeys){
+    const r=rs.find(x=>x.date===date);
+    const ids=Array.isArray(r?.selectedIds)?r.selectedIds:[];
+    const areaSum=key=>r?AREAS.find(a=>a.key===key).items.filter(x=>ids.includes(x[0])).reduce((v,x)=>v+x[2],0):"";
+    const names=r?allItems().filter(x=>ids.includes(x.id)).map(x=>x.id+" "+x.label).join("；"):"";
+    detail.push([grade,classLabel(grade,cls),date,areaSum("classroom"),areaSum("toilet"),areaSum("outdoor"),areaSum("afterSchool"),r?getRecordDeduct(r):"",r?"已評分":"未評分",names]);
+   }
+  }
+ }
+ const wb=XLSX.utils.book_new();
+ const ws1=XLSX.utils.aoa_to_sheet(summary);
+ ws1["!cols"]=[{wch:12},{wch:8},{wch:24},{wch:12},{wch:16},{wch:16},{wch:20}];
+ XLSX.utils.book_append_sheet(wb,ws1,"全校每週排名");
+ const ws2=XLSX.utils.aoa_to_sheet(detail);
+ ws2["!cols"]=[{wch:12},{wch:24},{wch:13},{wch:12},{wch:12},{wch:12},{wch:14},{wch:13},{wch:12},{wch:55}];
+ XLSX.utils.book_append_sheet(wb,ws2,"全校每日明細");
+ XLSX.writeFile(wb,`整潔評分_全校週成績_${start}_${end}.xlsx`);
+};
+
+function renderHistory(){
+ const g=$("historyGrade").value,c=$("historyClass").value;
+ const rs=records.filter(r=>r.grade===g&&r.cls===c).sort((a,b)=>b.date.localeCompare(a.date));
+ $("history").innerHTML=rs.length?rs.map(r=>{
+  const ids=Array.isArray(r.selectedIds)?r.selectedIds:[];
+  const areaSum=key=>AREAS.find(a=>a.key===key).items.filter(x=>ids.includes(x[0])).reduce((s,x)=>s+x[2],0);
+  const total=Number.isFinite(r.deduct)?r.deduct:getRecordDeduct(r);
+  const actions=isAdmin()?`<button class="secondary mini-btn" data-edit="${esc(r.grade)}|${esc(r.cls)}|${esc(r.date)}">編輯</button><button class="mini-btn" style="background:#c2413a" data-delete="${esc(r.grade)}|${esc(r.cls)}|${esc(r.date)}">刪除</button>`:"唯讀";
+  return `<tr><td>${esc(r.date)}</td><td>${esc(r.grade)} ${esc(classLabel(r.grade,r.cls))}</td><td>${areaSum("classroom")}</td><td>${areaSum("toilet")}</td><td>${areaSum("outdoor")}</td><td>${areaSum("afterSchool")}</td><td><b>${total}</b></td><td>${actions}</td></tr>`;
+ }).join(""):'<tr><td colspan="8" class="empty">尚無紀錄</td></tr>';
+ renderClassTrend(rs);
+ $("history").querySelectorAll("[data-edit]").forEach(btn=>btn.onclick=()=>{const [grade,cls,date]=btn.dataset.edit.split("|");$("grade").value=grade;fillClasses("grade","className");$("className").value=cls;$("date").value=date;loadRecordIntoForm();$("grade").closest(".panel").scrollIntoView({behavior:"smooth",block:"start"})});
+ $("history").querySelectorAll("[data-delete]").forEach(btn=>btn.onclick=()=>deleteRecord(btn.dataset.delete));
+}
+function renderClassTrend(rs){
+ const mode=$("trendMode")?.value||"daily";let points=[];
+ if(mode==="daily")points=rs.slice().sort((a,b)=>a.date.localeCompare(b.date)).slice(-30).map(r=>({label:r.date.slice(5),value:getRecordDeduct(r)}));
+ else{
+  const buckets={};rs.forEach(r=>{const [st]=weekRange(r.date);(buckets[st]??=[]).push(getRecordDeduct(r))});
+  points=Object.entries(buckets).sort((a,b)=>a[0].localeCompare(b[0])).slice(-16).map(([date,vals])=>({label:date.slice(5),value:vals.reduce((a,b)=>a+b,0)/vals.length}));
+ }
+ if(!points.length){$("classTrend").innerHTML='<p class="empty">這個班級尚無歷史資料，完成評分後會顯示趨勢。</p>';return}
+ const max=Math.max(1,...points.map(p=>p.value));$("classTrend").innerHTML=`<p class="hint">${mode==="daily"?"最近 30 筆每日總扣分":"最近 16 週每週平均扣分"}</p><div class="trend-chart">${points.map(p=>`<div class="trend-col"><span class="trend-val">${p.value.toFixed(1)}</span><div class="trend-bar" style="height:${Math.max(2,p.value/max*125)}px"></div><span class="trend-label">${esc(p.label)}</span></div>`).join("")}</div>`;
+}
+function isAdmin(){return currentUser?.uid===ADMIN_UID}
+function applyRoleUI(){
+ const admin=isAdmin();
+ $("scoreSetupPanel").style.display=admin?"":"none";
+ $("scorePanel").style.display=admin?"":"none";
+ $("roleNotice").style.display=currentUser?"block":"none";
+ $("roleNotice").textContent=admin
+  ?"管理員模式：可新增、修改及刪除評分紀錄。"
+  :"觀看者模式：僅能查看評分日曆、排名、趨勢及歷史紀錄，不能評分或修改資料。";
+ $("save").disabled=!admin;
+}
+async function deleteRecord(key){
+ if(!isAdmin()||!cloudReady)return;const [grade,cls,date]=key.split("|");if(!confirm(`確定刪除 ${grade} ${cls} ${date} 的評分紀錄？此操作無法復原。`))return;
+ const next=records.filter(r=>!(r.grade===grade&&r.cls===cls&&r.date===date));try{await set(recordsRef,next);records=next;renderAllViews();$("message").textContent="已刪除指定評分紀錄。"}catch(e){alert("刪除失敗："+(e.message||"請稍後再試"))}
+}
+function renderMonthly(){
+ const month=$("monthPicker").value;if(!month)return;const rows=[];
+ for(const grade of Object.keys(CLASSES))for(const cls of CLASSES[grade]){const rs=records.filter(r=>r.grade===grade&&r.cls===cls&&r.date.startsWith(month));if(rs.length){const sum=rs.reduce((v,r)=>v+getRecordDeduct(r),0);rows.push({grade,cls,count:rs.length,sum,avg:sum/rs.length})}}
+ let out="";for(const grade of Object.keys(CLASSES)){const arr=rankRows(rows,grade);out+=`<tr><td colspan="5" style="background:#f7f9ff;font-weight:700">${grade}</td></tr>`;arr.forEach((r,i)=>out+=`<tr><td>${i+1}</td><td>${esc(classLabel(grade,r.cls))}</td><td>${r.count} 天</td><td>${r.avg.toFixed(2)} 分</td><td>${r.sum} 分</td></tr>`);if(!arr.length)out+='<tr><td colspan="5" class="empty">本月尚無評分紀錄</td></tr>'}
+ $("monthlyRanking").innerHTML=out;
+}
+function renderCalendar(){
+ const month=$("calendarMonth").value;if(!month)return;const [y,m]=month.split("-").map(Number);const first=new Date(y,m-1,1),offset=(first.getDay()+6)%7;const start=new Date(y,m-1,1-offset);const chosen=$("date").value;
+ const heads=["一","二","三","四","五","六","日"].map(x=>`<div class="calendar-weekday">${x}</div>`).join("");let days="";
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const key=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);const n=records.filter(r=>r.date===key).length,total=Object.values(CLASSES).reduce((v,a)=>v+a.length,0);const state=n===0?"":n>=total?"complete":"partial";days+=`<button class="calendar-day ${d.getMonth()!==m-1?'other':''} ${state} ${key===chosen?'selected':''}" data-day="${key}"><span class="daynum">${d.getDate()}</span><span class="daymeta">${n}/${total} 班</span></button>`}
+ $("calendarGrid").innerHTML=heads+days;$("calendarGrid").querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{$("date").value=b.dataset.day;renderCalendar();renderDailyRecords(b.dataset.day);loadRecordIntoForm()});renderDailyRecords(chosen);
+}
+function renderDailyRecords(date){
+ if(!date)return;const done=new Map(records.filter(r=>r.date===date).map(r=>[r.grade+"|"+r.cls,r]));const total=Object.values(CLASSES).reduce((v,a)=>v+a.length,0);let html="";
+ for(const grade of Object.keys(CLASSES))for(const cls of CLASSES[grade]){const r=done.get(grade+"|"+cls);html+=`<tr><td>${grade}</td><td>${esc(classLabel(grade,cls))}</td><td>${r?'<span style="color:#16845b;font-weight:700">已評分</span>':'<span style="color:#c18a19;font-weight:700">未評分</span>'}</td><td>${r?getRecordDeduct(r)+" 分":"—"}</td><td>${isAdmin()?`<button class="secondary mini-btn" data-open="${esc(grade)}|${esc(cls)}">${r?"查看／修改":"前往評分"}</button>`:(r?"唯讀":"尚未評分")}</td></tr>`}
+ $("dailyRecords").innerHTML=html;$("calendarSummary").textContent=`${date}：已評分 ${done.size} / ${total} 班，尚有 ${total-done.size} 班未評分。`;
+ $("dailyRecords").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{
+  if(!isAdmin())return;
+  const [grade,cls]=b.dataset.open.split("|");$("grade").value=grade;fillClasses("grade","className");$("className").value=cls;$("date").value=date;loadRecordIntoForm();$("scoreSetupPanel").scrollIntoView({behavior:"smooth",block:"start"})
+ });
+}
+function renderAllViews(){renderRanking();renderHistory();renderMonthly();renderCalendar()}
+$("historyClass").onchange=renderHistory;
+$("trendMode").onchange=renderHistory;
+$("monthRefresh").onclick=renderMonthly;$("monthPicker").onchange=renderMonthly;
+$("calendarMonth").onchange=renderCalendar;$("calendarToday").onclick=()=>{$("calendarMonth").value=localDate.slice(0,7);$("date").value=localDate;renderCalendar();loadRecordIntoForm()};
+$("export").onclick=()=>{
+ const headers=["年級","班級","日期","教室扣分","廁所扣分","外掃區扣分","放學後扣分","總扣分","違規項目"];
+ const rows=[headers,...records.map(r=>{
+  const ids=Array.isArray(r.selectedIds)?r.selectedIds:[];
+  const areaSum=key=>AREAS.find(a=>a.key===key).items.filter(x=>ids.includes(x[0])).reduce((s,x)=>s+x[2],0);
+  const names=allItems().filter(x=>ids.includes(x.id)).map(x=>x.id+" "+x.label).join("；");
+  return [r.grade,classLabel(r.grade,r.cls),r.date,areaSum("classroom"),areaSum("toilet"),areaSum("outdoor"),areaSum("afterSchool"),getRecordDeduct(r),names];
+ })];
+ const csv="\ufeff"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="整潔評分紀錄.csv";a.click();URL.revokeObjectURL(a.href);
+};
+function status(s){$("cloudStatus").textContent=s}
+$("loginBtn").onclick=async()=>{
+ const email=$("loginEmail").value.trim(),password=$("loginPassword").value;
+ if(!email||!password){status("請輸入電子郵件及密碼。");return}
+ $("loginBtn").disabled=true;status("正在登入…");
+ try{await signInWithEmailAndPassword(auth,email,password);$("loginPassword").value=""}
+ catch(e){status("登入失敗："+(e.code==="auth/invalid-credential"?"電子郵件或密碼不正確。":e.message))}
+ finally{$("loginBtn").disabled=false}
+};
+$("anonymousBtn").onclick=async()=>{
+ $("anonymousBtn").disabled=true;status("正在以匿名觀看者身分登入…");
+ try{await signInAnonymously(auth)}
+ catch(e){status("匿名登入失敗："+(e.code==="auth/operation-not-allowed"?"請先到 Firebase Authentication 啟用「匿名」登入提供者。":e.message))}
+ finally{$("anonymousBtn").disabled=false}
+};
+$("logoutBtn").onclick=()=>signOut(auth).catch(e=>status("登出失敗："+e.message));
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;cloudReady=false;if(stopListener){stopListener();stopListener=null}
+ applyRoleUI();
+ if(!user){$("loginControls").style.display="flex";$("logoutControls").style.display="none";$("scoreSetupPanel").style.display="none";$("scorePanel").style.display="none";$("roleNotice").style.display="none";$("save").disabled=true;status("尚未登入。登入後才能讀取雲端評分資料。");records=[];renderAllViews();return}
+ $("loginControls").style.display="none";$("logoutControls").style.display="flex";
+ $("accountInfo").textContent="已登入："+(user.isAnonymous?"匿名觀看者":(user.email||"帳號"))+(user.uid===ADMIN_UID?"（管理員，可編輯）":"（唯讀）");
+ applyRoleUI();status("登入成功，正在讀取雲端資料…");
+ try{
+  const snap=await get(recordsRef);
+  if(!snap.exists()&&user.uid===ADMIN_UID){await set(recordsRef,[])}
+  stopListener=onValue(recordsRef,s=>{
+   const value=s.val();records=Array.isArray(value)?value:(value&&typeof value==="object"?Object.values(value):[]);
+   records=records.filter(r=>r&&r.grade&&r.cls&&r.date);cloudReady=true;
+   renderAllViews();loadRecordIntoForm();
+   status(user.uid===ADMIN_UID?"雲端同步完成：管理員可編輯每日四區評分。":"雲端同步完成：目前為唯讀帳號。");
+  },e=>{cloudReady=false;status("讀取雲端失敗："+e.message)});
+ }catch(e){status("連接資料庫失敗："+e.message)}
+});
+updateTotals();renderAllViews();
+</script>
+</body>
+</html>
