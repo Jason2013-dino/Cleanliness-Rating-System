@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cleanliness Rating System｜整潔評分系統</title>
+<title>岡山農工環境整潔評分系統｜每日評分與排名</title>
+<link rel="icon" type="image/jpeg" href="https://www.ksvs.khc.edu.tw/var/file/4/1004/img/110903928.jpg">
+<meta name="theme-color" content="#172554">
 <style>
 :root{
   --navy:#172554;--blue:#315fce;--blue-dark:#2449a6;--sky:#eaf1ff;
@@ -19,7 +21,10 @@ header{
   border:0;box-shadow:0 8px 26px rgba(23,37,84,.18)
 }
 header:after{content:"";position:absolute;width:310px;height:310px;border:1px solid #ffffff20;border-radius:50%;right:8%;top:-205px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
-header h1{position:relative;z-index:1;font-size:clamp(23px,3vw,30px);letter-spacing:.2px;margin:0 0 7px;font-weight:800}
+.header-brand{position:relative;z-index:1;display:flex;align-items:center;gap:16px}
+.school-logo{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;flex:none;box-shadow:0 5px 18px #07163855}
+.header-copy{min-width:0}
+header h1{position:relative;z-index:1;font-size:clamp(21px,3vw,30px);letter-spacing:.2px;margin:0 0 7px;font-weight:800}
 header p{position:relative;z-index:1;margin:0;color:#dbe7ff;font-size:14px}
 main{max-width:1120px;margin:28px auto 60px;padding:0 18px}
 .panel{background:#fff;border:1px solid #e7ecf5;border-radius:18px;padding:23px;margin-bottom:19px;box-shadow:var(--shadow)}
@@ -80,6 +85,8 @@ tr td .mini-btn{min-height:30px;padding:5px 9px;font-size:12px;margin:2px;box-sh
 #save{min-width:180px}
 @media(max-width:700px){
   header{padding:26px 20px}
+  .school-logo{width:60px;height:60px}
+  .header-brand{gap:12px}
   main{margin:18px auto 40px;padding:0 12px}
   .panel{padding:17px;border-radius:15px}
   .controls{align-items:stretch}
@@ -92,7 +99,7 @@ tr td .mini-btn{min-height:30px;padding:5px 9px;font-size:12px;margin:2px;box-sh
 </style>
 </head>
 <body>
-<header><h1>Cleanliness Rating System</h1><p>整潔評分系統｜每日四區評分・每週分年級排名・雲端同步</p></header>
+<header><div class="header-brand"><img class="school-logo" src="https://www.ksvs.khc.edu.tw/var/file/4/1004/img/110903928.jpg" alt="國立岡山高級農工職業學校官方校徽"><div class="header-copy"><h1>岡山農工環境整潔評分系統</h1><p>每日四區評分・每週分年級排名・雲端同步</p></div></div></header>
 <main>
 <section class="panel" id="authPanel">
 <h2>雲端帳號登入</h2>
@@ -299,6 +306,7 @@ function renderRanking(){
 
 $("refresh").onclick=renderRanking;$("week").onchange=renderRanking;
 $("exportWeeklyExcel").onclick=()=>{
+ if(!isAdmin()){alert("只有管理員可以匯出全校 Excel。");return}
  if(!cloudReady){alert("請先登入並等待雲端資料載入完成，再匯出。");return}
  const anchor=$("week").value||$("date").value;
  const {start,end,rows}=getWeeklyRows(anchor);
@@ -360,6 +368,8 @@ function renderClassTrend(rs){
 function isAdmin(){return currentUser?.uid===ADMIN_UID}
 function applyRoleUI(){
  const admin=isAdmin();
+ $("exportWeeklyExcel").style.display=admin?"":"none";
+ $("export").style.display=admin?"":"none";
  $("scoreSetupPanel").style.display=admin?"":"none";
  $("scorePanel").style.display=admin?"":"none";
  $("roleNotice").style.display=currentUser?"block":"none";
@@ -399,6 +409,7 @@ $("trendMode").onchange=renderHistory;
 $("monthRefresh").onclick=renderMonthly;$("monthPicker").onchange=renderMonthly;
 $("calendarMonth").onchange=renderCalendar;$("calendarToday").onclick=()=>{$("calendarMonth").value=localDate.slice(0,7);$("date").value=localDate;renderCalendar();loadRecordIntoForm()};
 $("export").onclick=()=>{
+ if(!isAdmin()){alert("只有管理員可以匯出評分紀錄。");return}
  const headers=["年級","班級","日期","教室扣分","廁所扣分","外掃區扣分","放學後扣分","總扣分","違規項目"];
  const rows=[headers,...records.map(r=>{
   const ids=Array.isArray(r.selectedIds)?r.selectedIds:[];
