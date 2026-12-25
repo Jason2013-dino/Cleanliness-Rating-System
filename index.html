@@ -99,7 +99,7 @@ tr td .mini-btn{min-height:30px;padding:5px 9px;font-size:12px;margin:2px;box-sh
 </style>
 </head>
 <body>
-<header><div class="header-brand"><img class="school-logo" src="https://www.ksvs.khc.edu.tw/var/file/4/1004/img/110903928.jpg" alt="國立岡山高級農工職業學校官方校徽"><div class="header-copy"><h1>岡山農工環境整潔評分系統</h1><p>每日四區評分・每週分年級排名・雲端同步</p></div></div></header>
+<header><div class="header-brand"><img class="school-logo" src="https://www.ksvs.khc.edu.tw/var/file/4/1004/img/110903928.jpg" alt="國立岡山高級農工職業學校官方校徽" referrerpolicy="no-referrer" loading="eager" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<span style=\'color:#b91c1c;font-size:12px\'>校徽載入失敗，請確認網路連線</span>')"><div class="header-copy"><h1>岡山農工環境整潔評分系統</h1><p>每日四區評分・每週分年級排名・雲端同步</p></div></div></header>
 <main>
 <section class="panel" id="authPanel">
 <h2>雲端帳號登入</h2>
@@ -144,7 +144,7 @@ tr td .mini-btn{min-height:30px;padding:5px 9px;font-size:12px;margin:2px;box-sh
 
 <section class="panel">
 <h2>每週排名</h2>
-<div class="controls"><div><label for="week">選擇該週任一日期</label><input type="date" id="week"></div><button class="secondary" id="refresh">更新排名</button><button id="exportWeeklyExcel">匯出全校本週 Excel</button></div>
+<div class="controls"><div><label for="week">選擇該週任一日期</label><input type="date" id="week"></div><button class="secondary" id="refresh">更新排名</button><button id="exportWeeklyExcel" style="display:none" hidden>匯出全校本週 Excel</button></div>
 <p class="hint">統計週期為週一至週日。每班每天以四個區域的總扣分合計；排名依本週已評分日的平均總扣分由低至高排列。各年級分開排名。</p>
 <div class="stats" id="weekSummary" style="margin:12px 0"></div>
 <div id="weeklyCharts"></div>
@@ -160,7 +160,7 @@ tr td .mini-btn{min-height:30px;padding:5px 9px;font-size:12px;margin:2px;box-sh
 
 <section class="panel">
 <h2>評分紀錄</h2>
-<div class="controls"><div><label for="historyGrade">年級</label><select id="historyGrade"></select></div><div><label for="historyClass">班級</label><select id="historyClass"></select></div><button class="secondary" id="export">匯出 CSV</button></div>
+<div class="controls"><div><label for="historyGrade">年級</label><select id="historyGrade"></select></div><div><label for="historyClass">班級</label><select id="historyClass"></select></div><button class="secondary" id="export" style="display:none" hidden>匯出 CSV</button></div>
 <div class="controls" style="margin-top:14px"><div><label for="trendMode">趨勢區間</label><select id="trendMode"><option value="daily">每日扣分</option><option value="weekly">每週平均扣分</option></select></div></div>
 <div id="classTrend" style="margin:12px 0"></div>
 <div class="scroll" style="margin-top:12px"><table><thead><tr><th>日期</th><th>班級</th><th>教室</th><th>廁所</th><th>外掃區</th><th>放學後</th><th>總扣分</th><th>管理</th></tr></thead><tbody id="history"></tbody></table></div>
@@ -368,8 +368,10 @@ function renderClassTrend(rs){
 function isAdmin(){return currentUser?.uid===ADMIN_UID}
 function applyRoleUI(){
  const admin=isAdmin();
- $("exportWeeklyExcel").style.display=admin?"":"none";
- $("export").style.display=admin?"":"none";
+ $("exportWeeklyExcel").hidden=!admin;
+ $("exportWeeklyExcel").style.display=admin?"inline-block":"none";
+ $("export").hidden=!admin;
+ $("export").style.display=admin?"inline-block":"none";
  $("scoreSetupPanel").style.display=admin?"":"none";
  $("scorePanel").style.display=admin?"":"none";
  $("roleNotice").style.display=currentUser?"block":"none";
